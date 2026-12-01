@@ -4,6 +4,38 @@ type AsaasEnvironment = "sandbox" | "production";
 type AsaasErrorBody = { errors?: Array<{ code?: string; description?: string }> };
 
 export type AsaasCustomer = { id: string };
+
+export type CheckoutCustomerAddress = {
+  postalCode: string;
+  street: string;
+  number: string;
+  complement?: string;
+  district: string;
+};
+
+/**
+ * Asaas stores the payer address on the customer record. The app keeps the
+ * complete shipping address on purchases; map only fields accepted by the
+ * Customer API and let Asaas resolve city/state from the CEP.
+ */
+export function buildAsaasCustomerAddressFields(address?: CheckoutCustomerAddress) {
+  if (!address) return {};
+  const postalDigits = address.postalCode.replace(/\D/g, "").slice(0, 8);
+  const street = address.street.trim();
+  const number = address.number.trim();
+  const district = address.district.trim();
+  if (postalDigits.length !== 8 || !street || !number || !district) {
+    throw new AsaasRequestError("Endereço de entrega incompleto para sincronizar com o Asaas.", 422);
+  }
+  const complement = address.complement?.trim();
+  return {
+    address: street,
+    addressNumber: number,
+    ...(complement ? { complement: complement.slice(0, 255) } : {}),
+    province: district,
+    postalCode: `${postalDigits.slice(0, 5)}-${postalDigits.slice(5)}`,
+  };
+}
 export type AsaasPayment = { id: string; status?: string; customer?: string; value?: number; deleted?: boolean; invoiceUrl?: string; externalReference?: string; installment?: string };
 
 export class AsaasRequestError extends Error {
@@ -52,18 +84,32 @@ async function asaasRequest<T>(path: string, init: RequestInit = {}, config: Asa
   return body;
 }
 
+export async function updateCheckoutCustomerAddress(customerId: string, address: CheckoutCustomerAddress, config: AsaasConfig = getAsaasConfig()) {
+  const fields = buildAsaasCustomerAddressFields(address);
+  return asaasRequest<AsaasCustomer>(`/customers/${encodeURIComponent(customerId)}`, {
+    method: "PUT",
+    body: JSON.stringify(fields),
+  }, config);
+}
+
 export async function createCheckoutCustomer(input: {
   purchaseId: string;
   name: string;
   cpfCnpj: string;
   email: string;
   phone: string;
+  address?: CheckoutCustomerAddress;
 }) {
   const externalReference = `mix10-purchase:${input.purchaseId}`;
   const existing = await asaasRequest<{ data?: AsaasCustomer[] }>(
     `/customers?externalReference=${encodeURIComponent(externalReference)}&limit=1`,
   );
-  if (existing.data?.[0]?.id) return existing.data[0];
+  if (existing.data?.[0]?.id) {
+    // Retry-safe: if Asaas created the customer before a previous timeout,
+    // reconcile its address instead of returning the incomplete customer.
+    if (input.address) await updateCheckoutCustomerAddress(existing.data[0].id, input.address);
+    return existing.data[0];
+  }
   return asaasRequest<AsaasCustomer>("/customers", {
     method: "POST",
     body: JSON.stringify({
@@ -73,6 +119,7 @@ export async function createCheckoutCustomer(input: {
       mobilePhone: input.phone,
       externalReference,
       notificationDisabled: false,
+      ...buildAsaasCustomerAddressFields(input.address),
     }),
   });
 }

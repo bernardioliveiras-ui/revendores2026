@@ -13,7 +13,7 @@ const purchaseFields = {
   id: purchases.id, orderNumber: purchases.orderNumber, name: purchases.name, email: purchases.email, phone: purchases.phone, cpfCnpj: purchases.cpfCnpj,
   postalCode: purchases.postalCode, street: purchases.street, number: purchases.number, complement: purchases.complement, district: purchases.district, city: purchases.city, state: purchases.state,
   kit: purchases.kit, boxes: purchases.boxes, totalCents: purchases.totalCents, productTotalCents:purchases.productTotalCents, shippingCents:purchases.shippingCents, interestCents:purchases.interestCents, asaasVerifiedAt:purchases.asaasVerifiedAt, campaignId:purchases.campaignId, paymentStatus: purchases.paymentStatus, shippingStatus: purchases.shippingStatus,
-  carrier: purchases.carrier, postalEvent: purchases.postalEvent, postalEventAt: purchases.postalEventAt, postalCheckedAt: purchases.postalCheckedAt, postalAttemptAt: purchases.postalAttemptAt, postalIssue: purchases.postalIssue, trackingCode: purchases.trackingCode, accessReleasedAt: purchases.accessReleasedAt, userId: purchases.userId, welcomeStatus: purchases.welcomeStatus, createdAt: purchases.createdAt,
+  asaasCustomerId: purchases.asaasCustomerId, asaasPaymentId: purchases.asaasPaymentId, carrier: purchases.carrier, postalEvent: purchases.postalEvent, postalEventAt: purchases.postalEventAt, postalCheckedAt: purchases.postalCheckedAt, postalAttemptAt: purchases.postalAttemptAt, postalIssue: purchases.postalIssue, trackingCode: purchases.trackingCode, accessReleasedAt: purchases.accessReleasedAt, userId: purchases.userId, welcomeStatus: purchases.welcomeStatus, createdAt: purchases.createdAt,
 };
 
 export async function GET(request: Request) {
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
       db.select().from(users),
       db.select().from(sales).orderBy(desc(sales.soldAt)),
       db.select().from(stockMovements),
-      db.select({userId:resellerProfiles.userId,purchaseId:resellerProfiles.purchaseId,city:resellerProfiles.city,state:resellerProfiles.state}).from(resellerProfiles),
+      db.select({userId:resellerProfiles.userId,purchaseId:resellerProfiles.purchaseId,postalCode:resellerProfiles.postalCode,street:resellerProfiles.street,number:resellerProfiles.number,complement:resellerProfiles.complement,district:resellerProfiles.district,city:resellerProfiles.city,state:resellerProfiles.state}).from(resellerProfiles),
       db.select().from(manualShipments).orderBy(desc(manualShipments.createdAt)),
     ]);
     const manualProfiles = new Set(resellerProfilesRows.filter(profile=>profile.purchaseId===null).map(profile=>profile.userId));
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
       manualShipments: manualShipmentRows.map(shipment=>({
         ...shipment,source:"manual" as const,kit:"remessa manual",paymentStatus:"paid",
         name:userRows.find(user=>user.id===shipment.userId)?.name||"Revendedor",
-        city:profileByUser.get(shipment.userId)?.city||"",state:profileByUser.get(shipment.userId)?.state||"",
+        postalCode:profileByUser.get(shipment.userId)?.postalCode||"",street:profileByUser.get(shipment.userId)?.street||"",number:profileByUser.get(shipment.userId)?.number||"",complement:profileByUser.get(shipment.userId)?.complement||"",district:profileByUser.get(shipment.userId)?.district||"",city:profileByUser.get(shipment.userId)?.city||"",state:profileByUser.get(shipment.userId)?.state||"",
         availableStock:stockByUser.get(shipment.userId)||0,
       })),
       resellers: userRows.filter((u) => u.role === "reseller").map((u) => ({ id: u.id, email: u.email, name: u.name, phone: u.phone, status: u.status, activated:Boolean(u.passwordHash), createdAt: u.createdAt, registrationType:manualProfiles.has(u.id)?"manual":"asaas", city:profileByUser.get(u.id)?.city||"", state:profileByUser.get(u.id)?.state||"", stock: stockByUser.get(u.id) || 0, stockAdjustments:stockHistoryByUser.get(u.id)||[], soldBoxes: soldByUser.get(u.id) || 0, grossSalesCents: grossByUser.get(u.id) || 0 })),

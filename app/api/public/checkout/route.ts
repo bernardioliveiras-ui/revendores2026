@@ -106,7 +106,10 @@ export async function POST(request: Request) {
       } catch { console.error("checkout_activity_link_failed"); }
     }
     const measurement = await capturePurchaseMeasurement(purchaseId, payload.measurement, request).catch(() => null);
-    const customer = await createCheckoutCustomer({ purchaseId, name: data.name, cpfCnpj: data.cpfCnpj, email: data.email, phone: data.phone });
+    const customer = await createCheckoutCustomer({
+      purchaseId, name: data.name, cpfCnpj: data.cpfCnpj, email: data.email, phone: data.phone,
+      address: { postalCode: data.postalCode, street: data.street, number: data.number, complement: data.complement, district: data.district },
+    });
     const asaasPayment = await createPayment({
       customerId: customer.id,
       purchaseId,

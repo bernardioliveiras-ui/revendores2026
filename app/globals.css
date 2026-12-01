@@ -1244,3 +1244,23 @@ body { overflow-x: clip; }
 .influencer-repasse-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
 .influencer-repasse-metrics small{display:block;margin-top:6px;color:#72828d;font-size:11px}
 @media(max-width:680px){.influencer-repasse-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* BKO shipping: complete delivery address and freight breakdown. */
+.bko-shipping-address{margin:18px 0;padding:17px 18px;background:#f8f6f1;border:1px solid #e8dcc7;border-radius:14px}
+.bko-shipping-address-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;color:#0e293d}
+.bko-shipping-address-title span{font-size:11px;color:#6d7d88;text-transform:uppercase;letter-spacing:.04em}
+.bko-shipping-address address{white-space:pre-line;font-style:normal;line-height:1.65;color:#1b3445;overflow-wrap:anywhere}
+.bko-shipping-address-missing{color:#a33d2d;margin:8px 0}
+.bko-shipping-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0;padding:14px;background:#f7f9fb;border:1px solid #e1e9ee;border-radius:12px}
+.bko-shipping-values span{display:flex;justify-content:space-between;gap:8px;color:#64737e;font-size:13px}
+.bko-shipping-values strong{color:#0e293d;text-align:right}
+.bko-shipping-dashboard .bko-shipping-table td:nth-child(2){min-width:220px;max-width:300px}
+.bko-shipping-dashboard .bko-shipping-table td:nth-child(2) small{overflow-wrap:anywhere}
+@media(max-width:480px){
+ .bko-shipping-address{padding:14px}
+ .bko-shipping-address-title{align-items:flex-start;flex-direction:column;gap:4px}
+ .bko-shipping-values{grid-template-columns:minmax(0,1fr)}
+ .bko-shipping-values span{font-size:12px}
+ .bko-tracking-dialog .crm-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .bko-tracking-dialog .crm-actions button{width:100%;min-height:44px}
+}
