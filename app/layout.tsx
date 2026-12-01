@@ -14,9 +14,13 @@ export const metadata: Metadata = {
   referrer: "origin",
   applicationName: "LORD NUTRI Revendedores",
   icons: {
-    icon: [{ url: "/favicon-32.png?v=20261126-3", sizes: "32x32", type: "image/png" }, { url: "/icon.png?v=20261126-3", sizes: "512x512", type: "image/png" }],
-    shortcut: "/favicon.ico?v=20261126-3",
-    apple: [{ url: "/apple-icon.png?v=20261126-3", sizes: "512x512", type: "image/png" }],
+    icon: [
+      { url: "/favicon-16.png?v=20261130-1", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png?v=20261130-1", sizes: "32x32", type: "image/png" },
+      { url: "/icon.png?v=20261130-1", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico?v=20261130-1",
+    apple: [{ url: "/apple-icon.png?v=20261130-1", sizes: "512x512", type: "image/png" }],
   },
   authors: [{ name: "LORD NUTRI" }],
   creator: "LORD NUTRI",

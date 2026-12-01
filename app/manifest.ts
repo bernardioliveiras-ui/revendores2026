@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F6F5F2",
     theme_color: "#071F33",
     icons: [
-      { src: "/brand/lordnutri-app-icon-2026.png?v=20261126-3", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/lordnutri-maskable-icon-2026.png?v=20261126-3", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/brand/lordnutri-app-icon-2026.png?v=20261130-1", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/brand/lordnutri-maskable-icon-2026.png?v=20261130-1", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

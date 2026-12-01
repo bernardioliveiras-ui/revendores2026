@@ -51,7 +51,7 @@ test("metadados oferecem favicon novo e versão para evitar cache antigo", async
   const svg = await readFile(new URL("public/favicon.svg", root), "utf8");
   assert.match(metadata, /\/favicon-32\.png/);
   assert.match(metadata, /\/favicon\.ico/);
-  assert.match(metadata, /20261126-3/);
+  assert.match(metadata, /20261130-1/);
   assert.doesNotMatch(metadata, /\/favicon\.svg/);
   assert.equal(ico.subarray(0, 4).toString("hex"), "00000100");
   assert.match(svg,/data:image\/png;base64,/);
